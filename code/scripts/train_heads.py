@@ -105,18 +105,24 @@ def train_head(model, Xtr, ytr, Xva, yva, epochs=40, lr=1e-3, wd=1e-4, bs=64):
     Xtr_t, ytr_t = torch.from_numpy(Xtr), torch.from_numpy(ytr)
     Xva_t = torch.from_numpy(Xva)
     best, best_state, bad = -1, None, 0
+    curve = []  # (epoch, mean train loss, validation loss, validation top-1)
+    yva_t = torch.from_numpy(yva)
     for ep in range(epochs):
         model.train()
         perm = torch.randperm(len(Xtr_t))
+        total = 0.0
         for i in range(0, len(perm), bs):
             idx = perm[i:i + bs]
             loss = F.cross_entropy(model(Xtr_t[idx]), ytr_t[idx])
             opt.zero_grad()
             loss.backward()
             opt.step()
+            total += float(loss) * len(idx)
         model.eval()
         with torch.no_grad():
-            va = (model(Xva_t).argmax(-1).numpy() == yva).mean()
+            out_va = model(Xva_t)
+            va = (out_va.argmax(-1).numpy() == yva).mean()
+        curve.append((ep + 1, total / len(perm), float(F.cross_entropy(out_va, yva_t)), float(va * 100)))
         if va > best:
             best, best_state, bad = va, {k: v.clone() for k, v in model.state_dict().items()}, 0
         else:
@@ -124,7 +130,7 @@ def train_head(model, Xtr, ytr, Xva, yva, epochs=40, lr=1e-3, wd=1e-4, bs=64):
             if bad >= 6:
                 break
     model.load_state_dict(best_state)
-    return model, float(best * 100), ep + 1
+    return model, float(best * 100), ep + 1, curve
 
 
 def main():
@@ -169,11 +175,13 @@ def main():
 
     # C and D: heads trained with the same recipe, differing only in pooling
     yield_info = {}
+    curves = []
     for key, temporal in [("C_linear_text_init_meanP", False), ("D_linear_text_init_attention_pool", True)]:
         torch.manual_seed(SEED)
         head = Head(T_mean, temporal)
-        head, best_val, epochs_run = train_head(
+        head, best_val, epochs_run, curve = train_head(
             head, X[tr_idx], y[tr_idx], X[va_idx], y[va_idx])
+        curves += [(key[0],) + row for row in curve]
         head.eval()
         with torch.no_grad():
             logits = head(torch.from_numpy(X[te_idx])).numpy()
@@ -183,6 +191,11 @@ def main():
         results[key] = m
         preds[key[0]] = logits.argmax(1)
         yield_info[key] = head
+
+    with open(os.path.join(RES, "extension_heads_curves.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["head", "epoch", "train_loss", "val_loss", "val_top1"])
+        w.writerows(curves)
 
     # per-class report for the proposed method (D)
     rep = classification_report(y[te_idx], preds["D"], target_names=CLASSES, digits=4, zero_division=0)

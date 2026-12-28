@@ -18,6 +18,10 @@ The 70/30 split is random over clips, and every test clip belongs to a clip grou
 
 ![Comparison of methods](figures/fig4_method_comparison.png)
 
+Training and validation curves:
+
+![Training and validation curves](figures/fig7_validation_curves.png)
+
 ## Installation
 
 Python 3.12:

@@ -74,3 +74,38 @@ fig.tight_layout()
 fig.savefig(FIG / "fig4_method_comparison.png", dpi=200)
 plt.close(fig)
 print("figures written to", FIG)
+
+# Training and validation curves (text-side run and attention pooling head)
+def read_csv(name):
+    with open(RES / name, encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+ORANGE = "#eb6834"
+step, loss, _ = read_log("actionclip_ce_train_log.csv")
+smooth = np.convolve(loss, np.ones(WINDOW) / WINDOW, mode="valid")
+val = read_csv("actionclip_ce_val_log.csv")
+head = [r for r in read_csv("extension_heads_curves.csv") if r["head"] == "D"]
+col = lambda rows, key: np.array([float(r[key]) for r in rows])
+fig, axes = plt.subplots(2, 2, figsize=(9, 6), sharey="row")
+axes[0, 0].plot(step[WINDOW // 2:WINDOW // 2 + len(smooth)], smooth, color=BLUE, lw=2, label="Training loss")
+axes[0, 0].plot(col(val, "step"), col(val, "val_loss"), color=ORANGE, lw=2, label="Validation loss")
+axes[1, 0].plot(col(val, "step"), col(val, "val_top1"), color=ORANGE, lw=2)
+axes[0, 1].plot(col(head, "epoch"), col(head, "train_loss"), color=BLUE, lw=2, label="Training loss")
+axes[0, 1].plot(col(head, "epoch"), col(head, "val_loss"), color=ORANGE, lw=2, label="Validation loss")
+axes[1, 1].plot(col(head, "epoch"), col(head, "val_top1"), color=ORANGE, lw=2)
+axes[0, 0].set_title("Text-side training", fontsize=11, loc="left")
+axes[0, 1].set_title("Attention pooling head (D)", fontsize=11, loc="left")
+axes[0, 0].set_ylabel("Cross-entropy loss")
+axes[1, 0].set_ylabel("Validation top-1 (%)")
+axes[1, 0].set_xlabel("Training step")
+axes[1, 1].set_xlabel("Epoch")
+axes[1, 0].set_ylim(0, 80)
+axes[0, 0].set_ylim(0, None)
+for ax in axes.flat:
+    ax.grid(axis="y", color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+axes[0, 1].legend(frameon=False, fontsize=9)
+fig.tight_layout()
+fig.savefig(FIG / "fig7_validation_curves.png", dpi=200)
+plt.close(fig)

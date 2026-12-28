@@ -50,14 +50,15 @@ def load_split():
     rows = list(csv.DictReader(open(os.path.join(RES, "split_indices.csv"), encoding="utf-8")))
     tr = np.array([int(r["index"]) for r in rows if r["split"] == "train"])
     te = np.array([int(r["index"]) for r in rows if r["split"] == "test"])
-    return tr, te
+    va = np.array([int(r["index"]) for r in rows if r["split"] == "val"])
+    return tr, va, te
 
 
 def main():
     t0 = time.time()
     X = np.load(os.path.join(P1, "features", "clip_b32_frames.npy")).astype(np.float32)  # (N, 8, 512)
     Y = np.load(os.path.join(P1, "features", "clip_b32_labels.npy")).astype(np.int64)
-    tr_idx, te_idx = load_split()
+    tr_idx, va_idx, te_idx = load_split()
     print(f"train clips {len(tr_idx)}  test clips {len(te_idx)}", flush=True)
 
     V = F.normalize(torch.from_numpy(X).mean(dim=1), dim=-1)  # meanP video embedding, frozen
@@ -114,6 +115,16 @@ def main():
             "num_test": int(len(y)),
         }
 
+    def val_loss():
+        with torch.no_grad():
+            logits = scale * torch.einsum("nd,pcd->npc", V[va_idx], encode_prompts())
+            targets = Yt[va_idx].unsqueeze(1).expand(len(va_idx), num_aug).reshape(-1)
+            acc = (logits.softmax(-1).mean(1).argmax(1) == Yt[va_idx]).float().mean() * 100
+            return float(F.cross_entropy(logits.reshape(-1, len(CLASSES)), targets)), float(acc)
+
+    # The validation clips are only monitored; they do not change the training.
+    val_rows = [(0, 0) + val_loss()]
+
     history = {"epoch_0_zero_shot": evaluate(te_idx)}
     print("zero-shot (epoch 0) test:", json.dumps(history["epoch_0_zero_shot"]), flush=True)
 
@@ -137,6 +148,8 @@ def main():
             step += 1
             losses.append(float(loss))
             log_rows.append((ep, step, float(loss)))
+            if step % 10 == 0 or b + BATCH >= len(perm):
+                val_rows.append((ep, step) + val_loss())
             print(f"epoch {ep}/{EPOCHS}  step {step:4d}  batch {b // BATCH + 1:3d}  loss {float(loss):.4f}", flush=True)
         test_m = evaluate(te_idx)
         history[f"epoch_{ep}"] = test_m
@@ -147,6 +160,10 @@ def main():
         w = csv.writer(f)
         w.writerow(["epoch", "step", "loss"])
         w.writerows(log_rows)
+    with open(os.path.join(RES, "actionclip_ce_val_log.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["epoch", "step", "val_loss", "val_top1"])
+        w.writerows(val_rows)
     out = {
         "objective": "cross-entropy over 11 classes on logit_scale * cosine(video, prompt text), per prompt",
         "trainable": "last text Transformer block, ln_final, text_projection (video side frozen, cached)",
