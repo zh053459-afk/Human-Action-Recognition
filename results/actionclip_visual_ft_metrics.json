@@ -1,0 +1,22 @@
+{
+  "epochs": 1,
+  "batch_clips": 16,
+  "lr": 1e-05,
+  "weight_decay": 0.0001,
+  "trainable": "last 2 visual blocks, ln_post, proj",
+  "train_clips": 3909,
+  "test_clips": 1863,
+  "before": {
+    "top1_acc": 20.128824476650564,
+    "top5_acc": 71.60493827160494,
+    "macro_f1": 17.734527209615035,
+    "num_test": 1863
+  },
+  "after": {
+    "top1_acc": 80.67632850241546,
+    "top5_acc": 99.30220075147611,
+    "macro_f1": 77.96136034615249,
+    "num_test": 1863
+  },
+  "seconds": 4896.7
+}

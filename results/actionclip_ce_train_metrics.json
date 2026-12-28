@@ -1,0 +1,42 @@
+{
+  "objective": "cross-entropy over 11 classes on logit_scale * cosine(video, prompt text), per prompt",
+  "trainable": "last text Transformer block, ln_final, text_projection (video side frozen, cached)",
+  "epochs": 3,
+  "batch_size": 64,
+  "lr": 1e-05,
+  "weight_decay": 0.0001,
+  "train_clips": 3909,
+  "test_clips": 1863,
+  "trainable_params": 3415552,
+  "seconds": 282.4,
+  "history": {
+    "epoch_0_zero_shot": {
+      "top1_acc": 20.075147611379496,
+      "top5_acc": 70.26301663982824,
+      "macro_f1": 15.650870868662455,
+      "weighted_f1": 15.143343956989689,
+      "num_test": 1863
+    },
+    "epoch_1": {
+      "top1_acc": 44.76650563607085,
+      "top5_acc": 90.44551798174987,
+      "macro_f1": 42.94742621935174,
+      "weighted_f1": 43.43486387078897,
+      "num_test": 1863
+    },
+    "epoch_2": {
+      "top1_acc": 57.48792270531401,
+      "top5_acc": 96.24261943102523,
+      "macro_f1": 58.02147095448022,
+      "weighted_f1": 57.64063133203046,
+      "num_test": 1863
+    },
+    "epoch_3": {
+      "top1_acc": 67.74020397208803,
+      "top5_acc": 97.85292538915728,
+      "macro_f1": 67.57136490828508,
+      "weighted_f1": 67.91459698216335,
+      "num_test": 1863
+    }
+  }
+}

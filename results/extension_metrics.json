@@ -1,0 +1,42 @@
+{
+  "split": {
+    "train": 3909,
+    "val": 435,
+    "test": 1863
+  },
+  "seed": 1024,
+  "results": {
+    "A_zero_shot_meanP": {
+      "top1_acc": 20.075147611379496,
+      "macro_f1": 15.650870868662455,
+      "weighted_f1": 15.143343956989689,
+      "num_test": 1863,
+      "top5_acc": 70.26301663982824
+    },
+    "B_logreg_meanP_random_init": {
+      "top1_acc": 69.40418679549114,
+      "macro_f1": 68.22661856028954,
+      "weighted_f1": 69.06771728184916,
+      "num_test": 1863,
+      "top5_acc": 97.36983360171766
+    },
+    "C_linear_text_init_meanP": {
+      "top1_acc": 59.42028985507246,
+      "macro_f1": 57.92785074243374,
+      "weighted_f1": 58.39104673084804,
+      "num_test": 1863,
+      "top5_acc": 95.75952764358561,
+      "best_val_acc": 58.85057471264368,
+      "epochs_run": 40
+    },
+    "D_linear_text_init_attention_pool": {
+      "top1_acc": 60.7085346215781,
+      "macro_f1": 59.10637137032037,
+      "weighted_f1": 59.74806382015383,
+      "num_test": 1863,
+      "top5_acc": 95.54482018250134,
+      "best_val_acc": 59.08045977011495,
+      "epochs_run": 40
+    }
+  }
+}

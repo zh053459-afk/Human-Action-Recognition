@@ -1,0 +1,12 @@
+{
+  "config": "<project-root>\\phase1\\configs\\arid_zero_shot_cpu.yaml",
+  "arch": "ViT-B/32",
+  "sim_header": "meanP",
+  "num_segments": 8,
+  "num_clips": 6207,
+  "top1_acc": 20.509102626067342,
+  "top5_acc": 71.6126953439665,
+  "macro_f1": 15.886597804019646,
+  "weighted_f1": 15.33845027157028,
+  "eval_seconds": 2162.8
+}

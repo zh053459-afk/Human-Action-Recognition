@@ -1,0 +1,32 @@
+pretrain:
+seed: 1024
+data:
+    dataset: arid
+    modality: RGB
+    num_segments: 8
+    seg_length: 1
+    split: 1
+    batch_size: 16
+    workers: 0
+    num_classes: 11
+    image_tmpl: 'img_{:05d}.jpg'
+    val_list: 'lists/arid_test.txt'
+    label_list: 'lists/arid_labels.csv'
+    index_bias: 1
+    input_size: 224
+    random_shift: False
+network:
+    arch: ViT-B/32
+    init: True
+    tsm: False
+    drop_out: 0.0
+    emb_dropout: 0.0
+    type: clip_zero_shot
+    sim_header: "meanP"
+    joint: False
+    describe:
+    ratio: 1
+    f_ratio: 10
+logging:
+    print_freq: 10
+    eval_freq: 1
